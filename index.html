@@ -11,14 +11,14 @@
        pair a fresh index.html with a cached css/quiz.css, and a rename that moves ids
        and selectors together then renders the page unstyled (#78). bump-stamp.js needs
        no list — it finds versioned files by scanning for ?v=. -->
-  <link rel="stylesheet" href="css/base.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/quiz.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/components.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/explore.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/course.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/settings.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/progress.css?v=347d8a40a95e">
-  <link rel="stylesheet" href="css/calibration.css?v=347d8a40a95e">
+  <link rel="stylesheet" href="css/base.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/quiz.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/components.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/explore.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/course.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/settings.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/progress.css?v=07c34420826b">
+  <link rel="stylesheet" href="css/calibration.css?v=07c34420826b">
 </head>
 
 <body>
@@ -84,14 +84,6 @@
           <p class="q-label">What constellation is this?</p>
         </div>
         <div class="ans-grid" id="ans-grid"></div>
-        <div id="autocomplete-area" style="display:none">
-          <div id="autocomplete-input-row">
-            <input type="text" id="identify-autocomplete-input" list="con-search-list"
-                   placeholder="Type constellation name…" autocomplete="off">
-            <button id="identify-autocomplete-submit">Check</button>
-          </div>
-          <div id="autocomplete-msg"></div>
-        </div>
         <div id="feedback"></div>
       </div>
       <div class="nav-row screen-ftr">
@@ -270,49 +262,50 @@
        before commit 14d37a2 — makeCamera present, displayScale and sizeCanvas
        missing from the same file — which would silently invalidate any
        measurement taken on it. Bump the number when app JS changes. -->
-  <script src="js/cache-stamp.js?v=347d8a40a95e"></script>
-  <script src="js/data.js?v=347d8a40a95e"></script>
+  <script src="js/cache-stamp.js?v=07c34420826b"></script>
+  <script src="js/data.js?v=07c34420826b"></script>
   <!-- The learner's record, before anything that reads it: calibration seeds it,
        course.js and quiz.js read and write it, calibration-ui.js asks if it is empty. -->
-  <script src="js/exposure.js?v=347d8a40a95e"></script>
-  <script src="js/lesson.js?v=347d8a40a95e"></script>
-  <script src="js/calibration.js?v=347d8a40a95e"></script>
-  <script src="js/stellarium-data.js?v=347d8a40a95e"></script>
-  <script src="js/ford-data.js?v=347d8a40a95e"></script>
-  <script src="js/rey-data.js?v=347d8a40a95e"></script>
-  <script src="js/diagram-sources.js?v=347d8a40a95e"></script>
-  <script src="js/draw-phases.js?v=347d8a40a95e"></script>
-  <script src="js/render-scheduler.js?v=347d8a40a95e"></script>
-  <script src="js/projection.js?v=347d8a40a95e"></script>
-  <script src="js/reveal.js?v=347d8a40a95e"></script>
-  <script src="js/render.js?v=347d8a40a95e"></script>
-  <script src="js/reveal-panel.js?v=347d8a40a95e"></script>
-  <script src="js/viewer.js?v=347d8a40a95e"></script>
-  <script src="js/lesson-session.js?v=347d8a40a95e"></script>
-  <script src="js/quiz.js?v=347d8a40a95e"></script>
-  <script src="js/explore-gl.js?v=347d8a40a95e"></script>
-  <script src="js/components.js?v=347d8a40a95e"></script>
-  <script src="js/explore.js?v=347d8a40a95e"></script>
-  <script src="js/step-display.js?v=347d8a40a95e"></script>
-  <script src="js/guide-renderer.js?v=347d8a40a95e"></script>
-  <script src="js/guide-exit-label.js?v=347d8a40a95e"></script>
+  <script src="js/exposure.js?v=07c34420826b"></script>
+  <script src="js/lesson.js?v=07c34420826b"></script>
+  <script src="js/calibration.js?v=07c34420826b"></script>
+  <script src="js/stellarium-data.js?v=07c34420826b"></script>
+  <script src="js/ford-data.js?v=07c34420826b"></script>
+  <script src="js/rey-data.js?v=07c34420826b"></script>
+  <script src="js/diagram-sources.js?v=07c34420826b"></script>
+  <script src="js/draw-phases.js?v=07c34420826b"></script>
+  <script src="js/render-scheduler.js?v=07c34420826b"></script>
+  <script src="js/projection.js?v=07c34420826b"></script>
+  <script src="js/reveal.js?v=07c34420826b"></script>
+  <script src="js/render.js?v=07c34420826b"></script>
+  <script src="js/reveal-panel.js?v=07c34420826b"></script>
+  <script src="js/viewer.js?v=07c34420826b"></script>
+  <script src="js/lesson-session.js?v=07c34420826b"></script>
+  <script src="js/letter-picker.js?v=07c34420826b"></script>
+  <script src="js/quiz.js?v=07c34420826b"></script>
+  <script src="js/explore-gl.js?v=07c34420826b"></script>
+  <script src="js/components.js?v=07c34420826b"></script>
+  <script src="js/explore.js?v=07c34420826b"></script>
+  <script src="js/step-display.js?v=07c34420826b"></script>
+  <script src="js/guide-renderer.js?v=07c34420826b"></script>
+  <script src="js/guide-exit-label.js?v=07c34420826b"></script>
   <!-- After step-display.js (the schema gate reads _SD_LAYERS from it) and after
        guide-renderer.js (the roll uses guideNorthUpR); before find-guide.js, its caller. -->
-  <script src="js/guide-source.js?v=347d8a40a95e"></script>
-  <script src="js/find-guide.js?v=347d8a40a95e"></script>
-  <script src="js/course.js?v=347d8a40a95e"></script>
-  <script src="js/progress-grid.js?v=347d8a40a95e"></script>
-  <script src="js/calibration-ui.js?v=347d8a40a95e"></script>
-  <script src="js/settings.js?v=347d8a40a95e"></script>
-  <script src="js/screens.js?v=347d8a40a95e"></script>
-  <script src="js/main.js?v=347d8a40a95e"></script>
+  <script src="js/guide-source.js?v=07c34420826b"></script>
+  <script src="js/find-guide.js?v=07c34420826b"></script>
+  <script src="js/course.js?v=07c34420826b"></script>
+  <script src="js/progress-grid.js?v=07c34420826b"></script>
+  <script src="js/calibration-ui.js?v=07c34420826b"></script>
+  <script src="js/settings.js?v=07c34420826b"></script>
+  <script src="js/screens.js?v=07c34420826b"></script>
+  <script src="js/main.js?v=07c34420826b"></script>
   <!-- Perf bisect rung 11: only loaded with ?perf=1, so normal runs pay nothing. -->
   <script>
     if (/[?&]perf=1/.test(location.search)) {
-      document.write('<script src="perf/harness.js?v=347d8a40a95e"><\/script>');
-      document.write('<script src="perf/bisect.js?v=347d8a40a95e"><\/script>');
-      document.write('<script src="perf/app-probe.js?v=347d8a40a95e"><\/script>');
-      document.write('<script src="perf/draw-probe.js?v=347d8a40a95e"><\/script>');
+      document.write('<script src="perf/harness.js?v=07c34420826b"><\/script>');
+      document.write('<script src="perf/bisect.js?v=07c34420826b"><\/script>');
+      document.write('<script src="perf/app-probe.js?v=07c34420826b"><\/script>');
+      document.write('<script src="perf/draw-probe.js?v=07c34420826b"><\/script>');
     }
   </script>
 </body>

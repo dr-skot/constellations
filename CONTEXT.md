@@ -143,7 +143,7 @@ Ubiquitous language for this codebase. Use these terms in code, comments, and re
   the constellation search in March 2026 and the rest of it was deleted in #92.
 
 - **question** — one item of a quiz, of exactly two kinds. An **identify question** shows a
-  figure and asks for its name (by choice buttons or autocomplete). A **find question** shows
+  figure and asks for its name (by choice buttons or the letter picker). A **find question** shows
   the sky and asks the learner to tap a named constellation in it. Both are quiz questions:
   they differ in what they ask and which **screen** renders them, not in whether they belong to
   the quiz. `q.type` is `'identify'` or `'find'`, and the **tier** ladder runs from

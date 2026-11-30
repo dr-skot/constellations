@@ -190,10 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initViewer();      // the viewer's own picker, on the viewer's own screen
 
   document.getElementById('btn-next').addEventListener('click', nextLessonQuestion);
-  document.getElementById('identify-autocomplete-input')
-    .addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.disabled) { e.stopPropagation(); handleAutocompleteAnswer(); } });
-  document.getElementById('identify-autocomplete-submit')
-    .addEventListener('click', handleAutocompleteAnswer);
   document.getElementById('btn-prev').addEventListener('click', () => {
     if (isLevelCheck(session)) return;   // no going back within a level check
     if (session.idx > 0 && session.history[session.idx - 1]) {
@@ -305,8 +301,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // A genuine rendering question, unlike the one questionOnDisplay() asks: these keys
     // mean "pick answer N" only while the identify screen is the surface showing.
     if (currentScreen() !== 'identify') return;
+    // Before Next: letters and space type into an open letters question, and Next only
+    // shows once a question is answered, so the two never compete for a space.
+    if (handleLetterPickerKey(e)) { e.preventDefault(); return; }
     const btns = [...document.querySelectorAll('.ans-btn')];
-    const idx = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key];
+    const idx = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5 }[e.key];
     if (idx !== undefined && btns[idx] && !btns[idx].disabled) btns[idx].click();
     if ((e.key === 'Enter' || e.key === ' ') && document.getElementById('btn-next').classList.contains('show'))
       document.getElementById('btn-next').click();

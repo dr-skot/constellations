@@ -283,21 +283,48 @@ canvas {
   height: 13px
 }
 
-/* autocomplete answer area */
-#autocomplete-area { display:flex; flex-direction:column; gap:6px; }
-#autocomplete-input-row { display:flex; gap:8px; align-items:center; justify-content:center; }
-#identify-autocomplete-input {
-  width:280px; background:var(--bg); color:var(--text); border:1px solid var(--border);
-  border-radius:8px; padding:9px 12px; font-size:.88rem;
+/* letter picker: three rows tall at every step, so the figure never resizes */
+.ans-grid.letters {
+  --lp-row: 40px;
+  gap: 8px;
+  grid-auto-rows: var(--lp-row);
+  align-content: start;
+  height: calc(3 * var(--lp-row) + 2 * 8px);
+  flex-shrink: 0
 }
-#identify-autocomplete-input:focus { outline:none; border-color:var(--accent); }
-#autocomplete-msg { font-size:.8rem; color:var(--err); min-height:1.2em; }
-#identify-autocomplete-submit {
-  flex-shrink:0; padding:9px 18px; border:1px solid var(--accent);
-  background:rgba(91,138,245,.12); color:#b0ccff; border-radius:10px;
-  cursor:pointer; font-size:.88rem; transition:all .18s;
+.ans-grid.letters .ans-btn { padding: 0 6px; touch-action: manipulation }
+.ans-grid.letters.keys { grid-template-columns: repeat(7, 1fr) }
+.lp-key {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0;
+  touch-action: manipulation
 }
-#identify-autocomplete-submit:hover { background:rgba(91,138,245,.22); }
+.lp-key:hover { border-color: var(--accent); background: rgba(91, 138, 245, .1) }
+.q-label .lp-prefix {
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: .12em;
+  color: var(--text)
+}
+.q-label .lp-back {
+  margin-left: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--dim);
+  border-radius: 7px;
+  padding: 2px 8px;
+  font-size: .75rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  cursor: pointer;
+  vertical-align: middle
+}
 
 /* mastered result state */
 .result-wrap.mastered .result-grade { color:#ffd700; font-size:1.6rem; }

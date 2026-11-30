@@ -306,7 +306,9 @@ function showLessonQuestion() {
   settings.mode = q.mode;
 
   const con = q.con;
-  const isAuto = q.answerMode === 'autocomplete';
+  // The data still says 'autocomplete' (saved sessions and goldens carry it); what the
+  // learner sees is the letter picker.
+  const isLetters = q.answerMode === 'autocomplete';
 
   document.getElementById('feedback').textContent = '';
   identifyPanel().clear();
@@ -343,17 +345,8 @@ function showLessonQuestion() {
   panel.showFigure(con, { mode: settings.mode, rotation: session.rotation });
 
   const grid = document.getElementById('ans-grid');
-  const autoArea = document.getElementById('autocomplete-area');
-  grid.style.display = isAuto ? 'none' : '';
-  autoArea.style.display = isAuto ? '' : 'none';
-  if (isAuto) {
-    const acInput = document.getElementById('identify-autocomplete-input');
-    acInput.value = hist ? (hist.chosen?.name || '') : '';
-    document.getElementById('autocomplete-msg').textContent = '';
-    acInput.disabled = !!hist;
-    document.getElementById('identify-autocomplete-submit').style.display = hist ? 'none' : '';
-    if (!hist) acInput.focus();
-  }
+  grid.className = isLetters ? 'ans-grid letters' : 'ans-grid';
+  document.querySelector('#identify-label-area .q-label').textContent = Q_LABEL;
 
   // Distractor pool: diff 1–2 (13 well-known constellations) are always included;
   // others must have been introduced already or appear in this lesson.
@@ -365,18 +358,16 @@ function showLessonQuestion() {
   );
 
   if (hist) {
-    if (!isAuto) {
-      grid.innerHTML = '';
-      hist.choices.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = 'ans-btn';
-        btn.textContent = c.name;
-        btn.disabled = true;
-        if (c === con) btn.classList.add('ok');
-        else if (c === hist.chosen && hist.chosen !== con) btn.classList.add('err');
-        grid.appendChild(btn);
-      });
-    }
+    grid.innerHTML = '';
+    hist.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.textContent = c.name;
+      btn.disabled = true;
+      if (c === con) btn.classList.add('ok');
+      else if (c === hist.chosen && hist.chosen !== con) btn.classList.add('err');
+      grid.appendChild(btn);
+    });
     // Re-rendering an answered question has to make the same depth decision the live
     // answer made below, including the level check's "no way out" (#64). It is above
     // the level-check fork rather than below it, so the run is asked here too —
@@ -389,7 +380,10 @@ function showLessonQuestion() {
       : `✗ That was ${conLabel(con, { link: revealLink })}`;
     identifyPanel().showReveal(con, identifyRevealIntent());
     document.getElementById('btn-next').classList.add('show');
-  } else if (!isAuto) {
+  } else if (isLetters) {
+    letterPrefix = '';
+    renderLetterPicker();
+  } else {
     grid.innerHTML = '';
     if (!q.choices) {
       const wrongs = getDistractors(con, distractorPool);
@@ -464,34 +458,90 @@ function handleAnswer(chosen, correct) {
   saveLessonSession();
 }
 
-function handleAutocompleteAnswer() {
-  if (sessionAnswered(session)) return;
-  const val    = document.getElementById('identify-autocomplete-input').value.trim();
-  const chosen = C.find(c => c.name.toLowerCase() === val.toLowerCase());
-  if (!chosen) {
-    document.getElementById('autocomplete-msg').textContent = 'Unknown constellation';
-    return;
-  }
-  document.getElementById('autocomplete-msg').textContent = '';
-  document.getElementById('identify-autocomplete-input').disabled = true;
-  document.getElementById('identify-autocomplete-submit').style.display = 'none';
+// ── The letter picker (a letters question's answer area) ─────────────────────
+// The stepping rules are pure (js/letter-picker.js); this is their DOM. The prefix lives
+// here, reset per question, and is never persisted: a reload or a step back starts over.
+const Q_LABEL = 'What constellation is this?';
+let letterPrefix = '';
+let _letterNames = null;
+function letterNames() {
+  return _letterNames ||= C.map(c => c.name).sort((a, b) => a.localeCompare(b));
+}
+
+function isLettersQuestionOpen() {
   const q = session.questions[session.idx];
-  answerCurrentQuestion(session);
-  const correct = q.con;
-  const wasCorrect = chosen === correct;
-  session.history[session.idx] = { chosen, wasCorrect, rotation: session.rotation, choices: [] };
-  if (wasCorrect) {
-    session.correct++;
-    document.getElementById('hud-score').textContent = quizScoreReadout(session);
-    document.getElementById('feedback').innerHTML = `✓ Correct! — ${conLabel(correct, { link: 'blurb' })}`;
-    if (q) recordCorrect(q.con.abbr, questionKey(q));
-  } else {
-    document.getElementById('feedback').innerHTML = `✗ That was ${conLabel(correct, { link: 'blurb' })}`;
+  return !!q && q.type !== 'find' && q.answerMode === 'autocomplete' && !sessionAnswered(session);
+}
+
+function setLetterPrefix(prefix) {
+  if (!isLettersQuestionOpen()) return;
+  letterPrefix = prefix;
+  renderLetterPicker();
+}
+
+// Answering goes through handleAnswer like a choice question. The two names become the
+// question's choices, so an answered letters question re-renders the way a choice one does.
+function answerByLetters(name) {
+  const q = session.questions[session.idx];
+  const chosen = C.find(c => c.name === name);
+  if (!q || !chosen) return;
+  session.choices = chosen === q.con ? [chosen] : [chosen, q.con];
+  handleAnswer(chosen, q.con);
+}
+
+function renderLetterPicker() {
+  const grid = document.getElementById('ans-grid');
+  const label = document.querySelector('#identify-label-area .q-label');
+  const step = letterPickerStep(letterNames(), letterPrefix);
+
+  label.innerHTML = '';
+  if (!letterPrefix) label.textContent = Q_LABEL;
+  else {
+    const shown = document.createElement('span');
+    shown.className = 'lp-prefix';
+    shown.textContent = letterPrefix + '…';
+    const back = document.createElement('button');
+    back.className = 'lp-back';
+    back.textContent = '⌫ Back';
+    back.addEventListener('click', () => setLetterPrefix(letterPrefix.slice(0, -1)));
+    label.append(shown, back);
   }
-  identifyPanel().showReveal(correct, identifyRevealIntent());
-  document.getElementById('btn-next').classList.add('show');
-  updatePrevBtn();
-  saveLessonSession();
+
+  grid.className = `ans-grid letters ${step.names ? 'names' : 'keys'}`;
+  grid.innerHTML = '';
+  for (const text of step.names || step.keys) {
+    const btn = document.createElement('button');
+    btn.textContent = text;
+    if (step.names) {
+      btn.className = 'ans-btn';
+      btn.addEventListener('click', () => answerByLetters(text));
+    } else {
+      btn.className = 'lp-key';
+      btn.addEventListener('click', () => setLetterPrefix(text));
+    }
+    grid.appendChild(btn);
+  }
+}
+
+// A physical keyboard on an open letters question. Returns whether the key was used.
+// Number keys are not handled here: they pick a visible .ans-btn like in choice mode.
+function handleLetterPickerKey(e) {
+  if (!isLettersQuestionOpen() || e.metaKey || e.ctrlKey || e.altKey) return false;
+  if (e.key === 'Backspace') {
+    if (letterPrefix) setLetterPrefix(letterPrefix.slice(0, -1));
+    return true;
+  }
+  if (e.key === 'Enter') {
+    const step = letterPickerStep(letterNames(), letterPrefix);
+    if (step.names?.length === 1) answerByLetters(step.names[0]);
+    return true;
+  }
+  if (e.key.length === 1 && /^[\p{L} ]$/u.test(e.key)) {
+    const next = extendLetterPrefix(letterNames(), letterPrefix, e.key);
+    if (next) setLetterPrefix(next);
+    return true;
+  }
+  return false;
 }
 
 function nextLessonQuestion() {

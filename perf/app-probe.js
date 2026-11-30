@@ -141,22 +141,14 @@
       return;
     }
 
-    // A type-the-name question (answerMode 'autocomplete'): #ans-grid is hidden
-    // and an input takes its place. This is checked BEFORE the answer buttons
-    // because the hidden grid still holds the previous question's four buttons —
-    // clicking one answers through a control that is not on screen, and the
-    // typed path never gets measured at all.
-    //
-    // Unlike a tap on the sky, the value MATTERS. handleAutocompleteAnswer
-    // (js/quiz.js:265) looks the text up in C and, on no match, writes "Unknown
-    // constellation" and returns WITHOUT marking the question answered — so
-    // anything approximate parks the driver for the whole window, exactly as
-    // find questions used to. Type the real answer.
-    var ac = document.getElementById('identify-autocomplete-input');
-    var check = document.getElementById('identify-autocomplete-submit');
-    if (active('screen-identify') && visible(ac) && visible(check)) {
-      ac.value = currentConName();
-      check.click();
+    // A letters question (answerMode 'autocomplete'): letter keys until the
+    // picker narrows to name buttons, which the .ans-btn branch below answers.
+    // Follow the real answer's prefix so the run ends on its group.
+    var keys = [].slice.call(document.querySelectorAll('.lp-key')).filter(visible);
+    if (active('screen-identify') && keys.length) {
+      var name = currentConName();
+      var key = keys.filter(function (k) { return name.indexOf(k.textContent) === 0; })[0] || keys[0];
+      key.click();
       return;
     }
 
