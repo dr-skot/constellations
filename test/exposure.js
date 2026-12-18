@@ -144,6 +144,33 @@ const stored = store => JSON.parse(store.getItem('con-exposure'));
         typeof afterSeen.lastSeen === 'number', JSON.stringify(afterSeen));
 }
 
+// A miss records when, and what it was taken for (#95). lastSeen stays recordSeen's: heat
+// decays from it, and a miss that stamped it would change review order behind the scenes.
+{
+  const store = makeStore({});
+  initExposure({ store });
+  const quiet = console.log; console.log = () => {};
+
+  recordSeen('Cen', 'identify/diagram');
+  const seenAt = loadExposure().Cen['identify/diagram'].lastSeen;
+  recordMiss('Cen', 'identify/diagram', 'Lup');
+  recordMiss('Cen', 'identify/diagram', 'Lup');
+  recordMiss('Cen', 'identify/diagram', 'Cru');
+  recordMiss('Cen', 'find/diagram', null);
+  const e = loadExposure().Cen['identify/diagram'];
+  const f = loadExposure().Cen['find/diagram'];
+  console.log = quiet;
+
+  check('missed counts each wrong answer', e.missed === 3, JSON.stringify(e));
+  check('lastMissed is stamped', typeof e.lastMissed === 'number', JSON.stringify(e));
+  check('confusedWith tallies what it was taken for',
+        e.confusedWith && e.confusedWith.Lup === 2 && e.confusedWith.Cru === 1, JSON.stringify(e));
+  check('a miss on empty sky counts but names no confusion',
+        f.missed === 1 && !f.confusedWith, JSON.stringify(f));
+  check('recordMiss does not touch seen, correct or lastSeen',
+        e.seen === 1 && e.correct === 0 && e.lastSeen === seenAt, JSON.stringify(e));
+}
+
 // Stateless on purpose: a write to the key from outside must be visible on the next read.
 // test/sim-lessons.js seeds the key directly in nine places and depends on this.
 {

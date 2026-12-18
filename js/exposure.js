@@ -136,6 +136,22 @@ function recordCorrect(abbr, key) {
   _saveExposure(data);
 }
 
+// A wrong answer, and what it was taken for (#95): the abbreviation the learner picked or
+// tapped, or null for a tap on empty sky. Like recordCorrect it leaves lastSeen alone, so
+// a miss does not move the constellation in the review order.
+function recordMiss(abbr, key, confusedAbbr) {
+  const data = loadExposure();
+  const e = _entry(data, abbr, key);
+  e.missed = (e.missed || 0) + 1;
+  e.lastMissed = Date.now();
+  if (confusedAbbr) {
+    if (!e.confusedWith) e.confusedWith = {};
+    e.confusedWith[confusedAbbr] = (e.confusedWith[confusedAbbr] || 0) + 1;
+  }
+  console.log(`[expo] missed ${abbr} ${key} as ${confusedAbbr || 'empty sky'} → ${e.missed}`);
+  _saveExposure(data);
+}
+
 // Apply an arbitrary edit as one load-modify-save. The caller supplies WHAT to change;
 // this owns the storage around it.
 //

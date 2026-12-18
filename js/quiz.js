@@ -449,6 +449,8 @@ function handleAnswer(chosen, correct) {
     if (q) recordCorrect(q.con.abbr, questionKey(q));
   } else {
     document.getElementById('feedback').innerHTML = `✗ That was ${conLabel(correct, { link: 'blurb' })}`;
+    const q = session.questions[session.idx];
+    if (q) recordMiss(q.con.abbr, questionKey(q), chosen.abbr);
   }
 
   identifyPanel().showReveal(correct, identifyRevealIntent());

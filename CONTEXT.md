@@ -49,14 +49,21 @@ Ubiquitous language for this codebase. Use these terms in code, comments, and re
   previous spacing.
 
 - **exposure** — the per-constellation practice record (`{abbr: {tierKey: {seen, correct,
-  lastSeen}}}`), owned by `js/exposure.js`. The input planLesson reads; never a global it
-  reaches for.
+  lastSeen, missed?, lastMissed?, confusedWith?}}}`), owned by `js/exposure.js`. The input
+  planLesson reads; never a global it reaches for.
 
   It is the only thing this app stores that it cannot regenerate — a lesson, a reveal, a
   guide position all rebuild from the catalog; what somebody has practised exists nowhere
-  else. Six verbs: `loadExposure()`, `recordSeen(abbr, tierKey)`,
-  `recordCorrect(abbr, tierKey)`, `updateExposure(mutate)`, `resetExposure()`, and the pure
-  `exposureIsEmpty(record)`. `initExposure({ store })` swaps the store; it **defaults to
+  else. Seven verbs: `loadExposure()`, `recordSeen(abbr, tierKey)`,
+  `recordCorrect(abbr, tierKey)`, `recordMiss(abbr, tierKey, confusedAbbr)`,
+  `updateExposure(mutate)`, `resetExposure()`, and the pure `exposureIsEmpty(record)`.
+
+  **A miss is recorded, not inferred** (#95). `seen − correct` also counts questions asked
+  and then abandoned, and says neither when nor what for. A wrong answer to an identify or
+  find question adds `missed`, stamps `lastMissed`, and tallies the constellation picked or
+  tapped in `confusedWith` (none for a tap on empty sky). The three fields are absent until
+  the first miss, and records from before #95 carry none: there is no backfill. Level check
+  probes record nothing, as with every other verb. `initExposure({ store })` swaps the store; it **defaults to
   `localStorage`**, unlike `guideStart`'s roll or `prepareGuide`'s origin, which are
   required — there any default was wrong, here the default is the real store.
 
@@ -76,10 +83,11 @@ Ubiquitous language for this codebase. Use these terms in code, comments, and re
     happened to answer something, and leave the old 16-tier keys in their browser
     indefinitely. A consequence: `resetExposure()` removes the key, and the next read puts
     it back holding `{_v2: true}`, because reading an absent record migrates `{}`.
-  - **`recordSeen` stamps `lastSeen`; `recordCorrect` does not.** **heat** decays from
-    `lastSeen`, and the level check credits `correct` with no `lastSeen` on purpose so
-    seeded constellations stay hot in the review queue. A `recordCorrect` that stamped it
-    would quietly cool them.
+  - **`recordSeen` stamps `lastSeen`; `recordCorrect` and `recordMiss` do not.** **heat**
+    decays from `lastSeen`, and the level check credits `correct` with no `lastSeen` on
+    purpose so seeded constellations stay hot in the review queue. A `recordCorrect` that
+    stamped it would quietly cool them; a `recordMiss` that did would change review order
+    without anyone deciding it should.
 
   Deliberately not owned: `applyCalibrationSeed` and `calibrationSeedTargets` stay in
   `js/calibration.js`. Which constellations `D*` credits is level-check knowledge, and a

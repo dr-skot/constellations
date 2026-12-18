@@ -964,11 +964,12 @@ function handleExploreClick(px, py) {
   // it, for the draw pass and the click/drag guards, which have no question in reach (#77).
   answerCurrentQuestion(session);
   q.clicked = clicked;
+  const key = questionKey({ type: 'find', mode: q.stageMode, noBounds: q.noBounds });
   if (correct) {
     session.correct++;
-    recordCorrect(q.target.abbr, questionKey({
-      type: 'find', mode: q.stageMode, noBounds: q.noBounds
-    }));
+    recordCorrect(q.target.abbr, key);
+  } else {
+    recordMiss(q.target.abbr, key, clicked ? clicked.abbr : null);
   }
   document.getElementById('find-hud-score').textContent = quizScoreReadout(session);
   const fb = document.getElementById('eq-feedback');
